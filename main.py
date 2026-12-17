@@ -3,6 +3,10 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import httpx
+import os
+import logging
+
+logger = logging.getLogger(__name__)
 
 from rag_search import retrieve_context
 
@@ -15,12 +19,12 @@ app.add_middleware(
         "http://127.0.0.1:5500",
         "http://localhost:5500"
     ],
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 
-OLLAMA_URL = "http://localhost:11434/api/generate"
-MODEL = "llama3.2:3b"
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/api/generate")
+MODEL = os.getenv("OLLAMA_MODEL", "llama3.2:3b")
 
 
 class ChatRequest(BaseModel):
@@ -132,11 +136,11 @@ ANSWER:
     except httpx.HTTPError as error:
         raise HTTPException(
             503,
-            detail=f"Ollama error: {str(error)}"
+            detail="Local Ollama service unavailable."
         )
 
     except Exception as error:
         raise HTTPException(
             500,
-            detail=f"RAG processing error: {str(error)}"
+            detail="Unable to process the question."
         )
