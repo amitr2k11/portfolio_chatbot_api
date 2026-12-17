@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+httpx
+faiss-cpu
+sentence-transformers
+langchain-text-splitters
+numpy
